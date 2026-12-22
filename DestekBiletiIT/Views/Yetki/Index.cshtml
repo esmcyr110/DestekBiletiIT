@@ -1,0 +1,53 @@
+﻿@model IEnumerable<Kullanici>
+@{
+    ViewData["Title"] = "Rol Yönetimi";
+}
+
+<h2>Rol Yönetimi</h2>
+
+@if (TempData["BasariMesaji"] != null)
+{
+    <div class="alert alert-success">@TempData["BasariMesaji"]</div>
+}
+@if (TempData["HataMesaji"] != null)
+{
+    <div class="alert alert-danger">@TempData["HataMesaji"]</div>
+}
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Kullanıcı Adı</th>
+            <th>Mevcut Rol</th>
+            <th>Yeni Rol</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var k in Model)
+        {
+            <tr>
+                <td>@k.KullaniciAdi</td>
+                <td>@k.Rol</td>
+                <td>
+                    <form asp-controller="Yetki" asp-action="RolDegistir" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@k.Id" />
+                        <select name="yeniRol" class="form-select form-select-sm d-inline w-auto">
+                            @if (k.Rol == "Kullanici")
+                            {
+                                <option value="Kullanici" selected>Kullanici</option>
+                                <option value="Admin">Admin</option>
+                            }
+                            else
+                            {
+                                <option value="Kullanici">Kullanici</option>
+                                <option value="Admin" selected>Admin</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">Kaydet</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

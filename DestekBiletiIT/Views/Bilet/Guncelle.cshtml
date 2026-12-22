@@ -1,0 +1,44 @@
+﻿@model Bilet
+@{
+    ViewData["Title"] = "Bilet Güncelle";
+}
+
+<h2>Bilet Güncelle</h2>
+
+<form asp-action="Guncelle" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Baslik" class="form-label">Başlık</label>
+        <input asp-for="Baslik" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+        <textarea asp-for="Aciklama" class="form-control" rows="3" required></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DurumId" class="form-label">Durum</label>
+        <select asp-for="DurumId" asp-items="ViewBag.Durumlar" class="form-select">
+            <option value="">-- Seçin --</option>
+        </select>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.BelgeYolu))
+    {
+        <div class="mb-3">
+            <label class="form-label">Mevcut Belge</label>
+            <div><a href="@Model.BelgeYolu" target="_blank">Belgeyi Gör</a></div>
+        </div>
+    }
+
+    <div class="mb-3">
+        <label class="form-label">Yeni Belge Yükle</label>
+        <input type="file" name="yeniBelge" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary">Geri</a>
+</form>

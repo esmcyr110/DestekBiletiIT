@@ -1,0 +1,63 @@
+﻿@model IEnumerable<DestekBiletiIT.Models.Bilet>
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Destek Talepleri Raporu</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+
+        @@media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+        <div>
+            <h2 class="mb-0">IT Destek Sistemi - Talepler Raporu</h2>
+            <small class="text-muted">Rapor Tarihi: @DateTime.Now.ToString("dd.MM.yyyy HH:mm") | Toplam Kayıt: @Model.Count()</small>
+        </div>
+        <button onclick="window.print()" class="btn btn-primary no-print">PDF Olarak Kaydet / Yazdır</button>
+    </div>
+
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Gönderen</th>
+                <th>Başlık</th>
+                <th>Açıklama</th>
+                <th>Durum</th>
+                <th>Kapanış / Red Sebebi</th>
+                <th>Admin Cevabı</th>
+                <th>Tarih</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td>@b.Id</td>
+                    <td>@(b.Kullanici?.KullaniciAdi ?? "-")</td>
+                    <td>@b.Baslik</td>
+                    <td>@b.Aciklama</td>
+                    <td>@(b.Durum?.Ad ?? "Açık")</td>
+                    <td>@(b.RedAciklamasi ?? "-")</td>
+                    <td>@(b.AdminCevabi ?? "-")</td>
+                    <td>@b.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</body>
+</html>

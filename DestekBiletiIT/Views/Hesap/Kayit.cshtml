@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="container mt-5" style="max-width: 420px;">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h3 class="mb-3 text-center">Yeni Hesap Oluştur</h3>
+
+            @if (ViewBag.Hata != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Hata</div>
+            }
+
+            <form asp-controller="Hesap" asp-action="Kayit" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label for="kullaniciAdi" class="form-label">Kullanıcı Adı</label>
+                    <input id="kullaniciAdi" name="kullaniciAdi" type="text" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="sifre" class="form-label">Şifre</label>
+                    <input id="sifre" name="sifre" type="password" class="form-control" required />
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 mb-2">Kayıt Ol</button>
+                <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-secondary w-100">Giriş Ekranına Dön</a>
+            </form>
+        </div>
+    </div>
+</div>

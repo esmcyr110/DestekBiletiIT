@@ -1,0 +1,249 @@
+﻿@model IEnumerable<DestekBiletiIT.Models.Bilet>
+@{
+    ViewData["Title"] = "Gelen İstekler";
+    bool isAdmin = User.IsInRole("Admin");
+    var durumlar = ViewBag.Durumlar as List<DestekBiletiIT.Models.Durum> ?? new List<DestekBiletiIT.Models.Durum>();
+    int? seciliDurumId = ViewBag.SeciliDurumId as int?;
+    bool filtreAktif = ViewBag.FiltreAktif is bool f && f;
+}
+
+<div class="container mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h2 class="mb-0">@(isAdmin ? "Gelen İstekler (Admin Paneli)" : "İsteklerim")</h2>
+            <small class="text-muted">Toplam <strong>@Model.Count()</strong> kayıt listeleniyor</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (isAdmin)
+            {
+                <a asp-action="ExcelIndir" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Excel'e İndir
+                </a>
+                <a asp-action="PdfRapor" target="_blank" class="btn btn-danger">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> PDF Rapor Oluştur
+                </a>
+                <a asp-controller="Hesap" asp-action="RolPaneli" class="btn btn-warning fw-bold">
+                    <i class="bi bi-people-fill me-1"></i> Rol Dağıtım Paneli
+                </a>
+            }
+            else
+            {
+                <a asp-action="Ekle" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Yeni İstek Oluştur
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["BasariMesaji"] != null)
+    {
+        <div class="alert alert-success">@TempData["BasariMesaji"]</div>
+    }
+    @if (TempData["HataMesaji"] != null)
+    {
+        <div class="alert alert-danger">@TempData["HataMesaji"]</div>
+    }
+    @if (ViewBag.Hata != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Hata</div>
+    }
+
+    <!-- DİNAMİK FİLTRELEME KARTI (GET METODU) -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-2">
+            <span class="fw-semibold text-primary"><i class="bi bi-funnel-fill me-1"></i> Arama ve Çoklu Filtreleme</span>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-controller="Bilet" asp-action="Index" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Anahtar Kelime</label>
+                    <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm"
+                           placeholder="Başlık, açıklama veya gönderen..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Durum</label>
+                    <select name="durumId" class="form-select form-select-sm">
+                        <option value="">Tümü</option>
+                        @foreach (var d in durumlar)
+                        {
+                            <option value="@d.Id" selected="@(seciliDurumId == d.Id)">@d.Ad</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Başlangıç Tarihi</label>
+                    <input type="date" name="baslangicTarihi" value="@ViewBag.BaslangicTarihi" class="form-control form-control-sm" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Bitiş Tarihi</label>
+                    <input type="date" name="bitisTarihi" value="@ViewBag.BitisTarihi" class="form-control form-control-sm" />
+                </div>
+
+                <div class="col-md-1 d-flex gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm w-100" title="Filtrele">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <a asp-controller="Bilet" asp-action="Index" class="btn btn-outline-secondary btn-sm w-100" title="Temizle / Sıfırla">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BOŞ DURUM (EMPTY STATE) VEYA VERİ TABLOSU -->
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm text-center p-5">
+            <div class="card-body">
+                <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+                <h5 class="mt-3 fw-bold">Arama kriterlerinize uygun kayıt bulunamadı.</h5>
+                <p class="text-muted small">Farklı anahtar kelimeler deneyebilir veya mevcut filtreleri sıfırlayarak tüm kayıtları görüntüleyebilirsiniz.</p>
+                @if (filtreAktif)
+                {
+                    <a asp-controller="Bilet" asp-action="Index" class="btn btn-primary btn-sm mt-2">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Filtreyi Temizle
+                    </a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 32%;">İstek / Belge</th>
+                            <th style="width: 20%;">Durum</th>
+                            <th style="width: 23%;">Admin Cevabı</th>
+                            @if (isAdmin)
+                            {
+                                <th style="width: 25%;">Admin İşlemleri</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model)
+                        {
+                            string durumAdi = b.Durum?.Ad ?? "Açık";
+                            string rozetRengi = durumAdi switch
+                            {
+                                "Açık" => "bg-warning text-dark",
+                                "İnceleniyor" => "bg-info text-dark",
+                                "İşlemde" => "bg-primary",
+                                "Kapalı" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                            bool kapaliDurum = string.Equals(durumAdi, "Kapalı", StringComparison.OrdinalIgnoreCase);
+
+                            <tr>
+                                <td>
+                                    <strong>@b.Baslik</strong>
+                                    <div class="text-muted small">@b.Aciklama</div>
+                                    <div class="text-muted small mt-1">
+                                        <i class="bi bi-calendar3 me-1"></i>@b.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")
+                                        @if (isAdmin && b.Kullanici != null)
+                                        {
+                                            <span class="ms-2 text-primary"><i class="bi bi-person-fill"></i> <strong>@b.Kullanici.KullaniciAdi</strong></span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(b.BelgeYolu))
+                                    {
+                                        <div class="mt-2">
+                                            <a href="@b.BelgeYolu" target="_blank" class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-paperclip me-1"></i> Yüklenen Belgeyi Gör
+                                            </a>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @rozetRengi px-3 py-2">@durumAdi</span>
+                                    @if (kapaliDurum && !string.IsNullOrWhiteSpace(b.RedAciklamasi))
+                                    {
+                                        <div class="text-danger small mt-2 fw-semibold">
+                                            <i class="bi bi-x-circle-fill me-1"></i>Kapanış / Red Sebebi: @b.RedAciklamasi
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(b.AdminCevabi))
+                                    {
+                                        <div>@b.AdminCevabi</div>
+                                        @if (b.CevapTarihi.HasValue)
+                                        {
+                                            <div class="text-muted small mt-1">@b.CevapTarihi.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Henüz cevap verilmedi.</span>
+                                    }
+                                </td>
+                                @if (isAdmin)
+                                {
+                                    <td>
+                                        <!-- 1. Durum Güncelleme (Kapalı seçilirse kapanış/red sebebi ister) -->
+                                        <form asp-action="DurumGuncelle" asp-route-id="@b.Id" method="post" class="mb-2">
+                                            @Html.AntiForgeryToken()
+                                            <div class="input-group input-group-sm mb-1">
+                                                <select name="durumId" class="form-select durum-secici" data-target="sebep-@b.Id">
+                                                    @foreach (var d in durumlar)
+                                                    {
+                                                        <option value="@d.Id" data-ad="@d.Ad" selected="@(b.DurumId == d.Id)">@d.Ad</option>
+                                                    }
+                                                </select>
+                                                <button type="submit" class="btn btn-outline-primary">Güncelle</button>
+                                            </div>
+                                            <div id="sebep-@b.Id" style="display: @(kapaliDurum ? "block" : "none");">
+                                                <input type="text" name="kapanisSebebi" value="@b.RedAciklamasi"
+                                                       placeholder="Kapanış / red sebebini yazın..."
+                                                       class="form-control form-control-sm border-danger" />
+                                            </div>
+                                        </form>
+
+                                        <!-- 2. Admin Cevabı & Sil -->
+                                        <form asp-action="Cevapla" asp-route-id="@b.Id" method="post" class="mb-2">
+                                            @Html.AntiForgeryToken()
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" name="adminCevabi" value="@b.AdminCevabi" placeholder="Cevap yaz..." class="form-control" required />
+                                                <button type="submit" class="btn btn-primary">Cevapla</button>
+                                            </div>
+                                        </form>
+
+                                        <form asp-action="Sil" asp-route-id="@b.Id" method="post" class="text-end"
+                                              onsubmit="return confirm('Bu talebi silmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-dark">
+                                                <i class="bi bi-trash me-1"></i> Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.durum-secici').forEach(function(select) {
+            select.addEventListener('change', function() {
+                var seciliOption = this.options[this.selectedIndex];
+                var durumAd = (seciliOption.getAttribute('data-ad') || '').trim().toLowerCase();
+                var hedefKutu = document.getElementById(this.getAttribute('data-target'));
+                if (hedefKutu) {
+                    hedefKutu.style.display = (durumAd === 'kapalı') ? 'block' : 'none';
+                }
+            });
+        });
+    </script>
+}
