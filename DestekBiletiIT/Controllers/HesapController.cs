@@ -93,6 +93,7 @@ namespace DestekBiletiIT.Controllers
             {
                 KullaniciAdi = temizAd,
                 Sifre = sifre,
+                RolId = 2, // SSMS dbo.Roller tablosunda: 1=Admin, 2=Kullanici
                 Rol = "Kullanici",
                 SilindiMi = false
             };
@@ -152,6 +153,7 @@ namespace DestekBiletiIT.Controllers
                 }
 
                 kullanici.Rol = (yeniRol == "Admin") ? "Admin" : "Kullanici";
+                kullanici.RolId = (yeniRol == "Admin") ? 1 : 2;
                 _db.SaveChanges();
                 TempData["BasariMesaji"] = $"'{kullanici.KullaniciAdi}' kullanıcısının rolü '{kullanici.Rol}' olarak güncellendi.";
             }
