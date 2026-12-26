@@ -1,6 +1,6 @@
 # DestekBiletiIT - IT Destek & Bilet Yönetim Sistemi
 
-<img width="1356" height="745" alt="image" src="https://github.com/user-attachments/assets/e46eb842-5ade-4b30-8b51-0e5f01f2378a" />
+
 
 ASP.NET Core MVC ve Entity Framework Core kullanılarak geliştirilmiş; rol bazlı yetkilendirme, dinamik filtreleme, Soft Delete (arşivleme) ve geri yükleme özelliklerine sahip IT Helpdesk & Destek Yönetim uygulamasıdır.
 
